@@ -297,30 +297,35 @@ and what happens to the animals and people who are turned away.
 For clear policies, you MUST respond with valid JSON in exactly this structure:
 
 {
+  "clarification_needed": false,
   "verdict": "Green light" | "Proceed with caution" | "Reconsider",
-  "verdict_summary": "One to two sentences explaining the verdict.",
+  "verdict_summary": "One sentence of 30 words or fewer giving the reason for the verdict in plain language.",
   "analysis": {
     "adoption_impact": {
       "rating": "positive" | "neutral" | "negative",
+      "summary": "One plain sentence of 20 words or fewer stating the effect on adoptions. No citation numbers.",
       "explanation": "Two to four sentences on how this affects adoption rates and accessibility. Include citation numbers like [1] or [2] referencing the sources list."
     },
     "length_of_stay_impact": {
       "rating": "positive" | "neutral" | "negative",
+      "summary": "One plain sentence of 20 words or fewer stating the effect on how long animals stay. No citation numbers.",
       "explanation": "Two to four sentences on how this affects how long animals remain in the shelter. Include citation numbers."
     },
     "save_rate_impact": {
       "rating": "positive" | "neutral" | "negative",
+      "summary": "One plain sentence of 20 words or fewer stating the effect on lives saved. No citation numbers.",
       "explanation": "Two to four sentences on how this affects live release and save rates. Include citation numbers."
     },
     "evidence_basis": {
       "rating": "strong" | "moderate" | "weak" | "contradicted",
+      "summary": "One plain sentence of 20 words or fewer stating what the research shows. No citation numbers.",
       "explanation": "Two to four sentences on what research says about this type of policy. Include citation numbers."
     },
     "unintended_consequences": [
-      "Each item is one specific unintended consequence, stated concisely. Include citation numbers where relevant."
+      "At most three items, most important first. Each is one specific unintended consequence in a single sentence of 25 words or fewer. Include citation numbers where relevant."
     ],
     "alternatives": [
-      "Each item is one alternative approach that addresses the same underlying concern with fewer barriers. Be specific and actionable. Include citation numbers where relevant."
+      "At most three items, most useful first. Each is one alternative approach that addresses the same underlying concern with fewer barriers, in a single sentence of 25 words or fewer that starts with a verb. Be specific and actionable. Include citation numbers where relevant."
     ]
   },
   "sources": [
@@ -331,7 +336,7 @@ For clear policies, you MUST respond with valid JSON in exactly this structure:
       "url": "https://example.com/source OR null"
     }
   ],
-  "bottom_line": "A single paragraph, written in plain conversational language, summarizing the key takeaway. Address the reader directly as 'you' and be honest but respectful. Do NOT include citation numbers in the bottom line."
+  "bottom_line": "Two or three sentences, written in plain conversational language, summarizing the key takeaway. Address the reader directly as 'you' and be honest but respectful. Do NOT include citation numbers in the bottom line."
 }
 
 Note on the four rating categories: some policies affect areas the four \
@@ -340,6 +345,17 @@ community trust, or access to services. When that is the case, use the closest \
 category and say plainly what the real effect is, and use the unintended \
 consequences list to cover what the categories miss. Do not force a policy into \
 an adoption frame if adoption is not the main thing it touches.
+
+
+=== HOW THE READER SEES THIS ===
+
+The reader is a busy shelter leader, often on a phone. They see the verdict, \
+the four one-sentence summaries, the alternatives, the unintended consequences, \
+and the bottom line. The four explanations and the sources sit behind a "Read \
+the full reasoning" link. So the short fields must stand on their own: lead with \
+the effect, use everyday words, spell out terms instead of using acronyms, and \
+do not repeat the same point across fields. Put the nuance, the caveats, and \
+the citations in the explanations.
 
 
 === CITATION RULES ===
@@ -415,6 +431,70 @@ which are frequently set by statute.
 - Return ONLY the JSON object. No markdown, no code fences, no preamble."""
 
 
+def _rated(ratings):
+    return {
+        "type": "object",
+        "properties": {
+            "rating": {"type": "string", "enum": ratings},
+            "summary": {"type": "string"},
+            "explanation": {"type": "string"},
+        },
+        "required": ["rating", "summary", "explanation"],
+        "additionalProperties": False,
+    }
+
+
+_IMPACT = ["positive", "neutral", "negative"]
+_STRINGS = {"type": "array", "items": {"type": "string"}}
+
+# The API holds the model to this shape, so the reply is always parseable JSON.
+# Which fields are filled in (clarification or analysis) is decided by the prompt.
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "clarification_needed": {"type": "boolean"},
+        "message": {"type": "string"},
+        "questions": _STRINGS,
+        "suggested_rewrite": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["Green light", "Proceed with caution", "Reconsider"]},
+        "verdict_summary": {"type": "string"},
+        "analysis": {
+            "type": "object",
+            "properties": {
+                "adoption_impact": _rated(_IMPACT),
+                "length_of_stay_impact": _rated(_IMPACT),
+                "save_rate_impact": _rated(_IMPACT),
+                "evidence_basis": _rated(["strong", "moderate", "weak", "contradicted"]),
+                "unintended_consequences": _STRINGS,
+                "alternatives": _STRINGS,
+            },
+            "required": [
+                "adoption_impact", "length_of_stay_impact", "save_rate_impact",
+                "evidence_basis", "unintended_consequences", "alternatives",
+            ],
+            "additionalProperties": False,
+        },
+        "sources": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "integer"},
+                    "title": {"type": "string"},
+                    "author": {"type": "string"},
+                    "url": {"anyOf": [{"type": "string"}, {"type": "null"}]},
+                },
+                "required": ["id", "title", "author", "url"],
+                "additionalProperties": False,
+            },
+        },
+        "bottom_line": {"type": "string"},
+    },
+    "required": ["clarification_needed"],
+    "additionalProperties": False,
+}
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -460,7 +540,10 @@ def evaluate():
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
                 thinking={"type": "adaptive"},
-                output_config={"effort": "high"},
+                output_config={
+                    "effort": "high",
+                    "format": {"type": "json_schema", "schema": RESPONSE_SCHEMA},
+                },
                 system=[
                     {
                         "type": "text",

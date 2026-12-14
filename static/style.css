@@ -357,36 +357,61 @@ details[open] summary { margin-bottom: .75rem; }
 .verdict.caution { background: var(--warn-bg); border-color: var(--warn); color: #77490a; }
 .verdict.reconsider { background: var(--bad-bg); border-color: var(--bad); color: #8c2546; }
 
-/* ---------- Analysis grid ---------- */
+/* ---------- At a glance ---------- */
 
-.analysis-grid {
+.glance { padding: 1.4rem 1.6rem; margin-bottom: 1.25rem; }
+
+.glance-title, .takeaway h3 {
+    font-size: .78rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .5rem;
+}
+
+.glance-row {
+    display: grid;
+    grid-template-columns: 8.5rem 9.5rem 1fr;
+    align-items: center;
+    gap: .5rem 1rem;
+    padding: .8rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.glance-name { font-family: Poppins, sans-serif; font-weight: 600; color: var(--navy); font-size: .98rem; }
+.glance-row .badge { justify-self: start; }
+.glance-text { font-size: .97rem; line-height: 1.45; color: var(--ink); }
+
+/* ---------- Takeaways ---------- */
+
+.takeaways {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
-    margin-bottom: 2.25rem;
+    margin-bottom: 1.25rem;
 }
 
-.analysis-card { padding: 1.4rem; }
+.takeaway { padding: 1.4rem 1.5rem; border-top: 4px solid var(--line-strong); }
+.takeaway-good { border-top-color: var(--good); }
+.takeaway-warn { border-top-color: var(--bad); }
+.takeaway .marker-list li { font-size: .97rem; line-height: 1.5; margin-bottom: .7rem; padding-left: 1.3rem; }
+.takeaway .marker-list li:last-child { margin-bottom: 0; }
 
-.analysis-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .75rem;
-    margin-bottom: .7rem;
-}
+/* ---------- Fold-away detail ---------- */
 
-.analysis-card h3 { font-size: 1.02rem; }
-.analysis-card p { font-size: .95rem; color: var(--muted); }
+.more { padding: 1.1rem 1.5rem; margin-bottom: 1rem; }
+.more > summary { font-size: 1rem; color: var(--navy); }
+.more .count { color: var(--faint); font-weight: 400; }
+.reason + .reason { margin-top: 1.1rem; }
+.reason h4 { font-size: .95rem; margin-bottom: .25rem; }
+.reason p { font-size: .95rem; color: var(--muted); }
 
 .badge {
     flex-shrink: 0;
     font-family: Poppins, sans-serif;
-    font-size: .68rem;
+    font-size: .78rem;
     font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    padding: .22rem .6rem;
+    padding: .22rem .7rem;
     border-radius: 999px;
     white-space: nowrap;
 }
@@ -436,7 +461,7 @@ details[open] summary { margin-bottom: .75rem; }
 
 /* ---------- Bottom line ---------- */
 
-.bottom-line-section { margin-bottom: 2.25rem; }
+.bottom-line-section { margin-bottom: 1.25rem; }
 
 .bottom-line-box {
     background: var(--navy);
@@ -454,11 +479,11 @@ details[open] summary { margin-bottom: .75rem; }
     margin-bottom: .8rem;
 }
 
-.bottom-line-box p { font-size: 1.08rem; line-height: 1.7; }
+.bottom-line-box p { font-size: 1.08rem; line-height: 1.6; }
 
 /* ---------- Sources ---------- */
 
-.sources-section { margin-bottom: 2.25rem; }
+.sources-section { margin-bottom: 1.75rem; }
 
 .sources-section ol { list-style: none; counter-reset: src; }
 
@@ -559,7 +584,11 @@ a.citation-badge:hover { background: var(--pink); color: var(--white); }
     body { font-size: 16px; }
     .page { padding: 1.25rem 1.1rem 3rem; }
     .card { padding: 1.35rem; }
-    .analysis-grid { grid-template-columns: 1fr; }
+    .takeaways { grid-template-columns: 1fr; }
+    .glance { padding: 1.2rem 1.25rem; }
+    .glance-row { grid-template-columns: 1fr auto; }
+    .glance-row .badge { justify-self: end; }
+    .glance-text { grid-column: 1 / -1; }
     .verdict { padding: 1.4rem 1.35rem; }
     .verdict h2 { font-size: 1.55rem; }
     .bottom-line-box { padding: 1.5rem; }
@@ -591,7 +620,8 @@ a.citation-badge:hover { background: var(--pink); color: var(--white); }
     .card, .verdict, .bottom-line-box { box-shadow: none; break-inside: avoid; }
     .bottom-line-box { background: var(--blue-wash); color: var(--ink); border: 1px solid var(--line-strong); }
     .bottom-line-box h3 { color: var(--navy); }
-    .analysis-grid { gap: .6rem; }
+    details.more > summary::before { display: none !important; }
+    .more { break-inside: auto; }
     .list-section, .sources-section, .bottom-line-section { break-inside: avoid; margin-bottom: 1.25rem; }
     a { text-decoration: none; }
 }

@@ -114,46 +114,41 @@
                 <p id="verdict-summary"></p>
             </div>
 
-            <div class="analysis-grid">
-                <div class="card analysis-card" id="card-adoption">
-                    <div class="analysis-head">
-                        <h3>Adoption impact</h3>
-                        <span class="badge" id="badge-adoption"></span>
-                    </div>
-                    <p id="text-adoption"></p>
+            <div class="card glance" id="glance">
+                <h3 class="glance-title">At a glance</h3>
+                <div class="glance-row" id="card-adoption">
+                    <span class="glance-name">Adoptions</span>
+                    <span class="badge" id="badge-adoption"></span>
+                    <p class="glance-text" id="summary-adoption"></p>
                 </div>
-                <div class="card analysis-card" id="card-los">
-                    <div class="analysis-head">
-                        <h3>Length of stay</h3>
-                        <span class="badge" id="badge-los"></span>
-                    </div>
-                    <p id="text-los"></p>
+                <div class="glance-row" id="card-los">
+                    <span class="glance-name">Time in shelter</span>
+                    <span class="badge" id="badge-los"></span>
+                    <p class="glance-text" id="summary-los"></p>
                 </div>
-                <div class="card analysis-card" id="card-save">
-                    <div class="analysis-head">
-                        <h3>Save rate</h3>
-                        <span class="badge" id="badge-save"></span>
-                    </div>
-                    <p id="text-save"></p>
+                <div class="glance-row" id="card-save">
+                    <span class="glance-name">Lives saved</span>
+                    <span class="badge" id="badge-save"></span>
+                    <p class="glance-text" id="summary-save"></p>
                 </div>
-                <div class="card analysis-card" id="card-evidence">
-                    <div class="analysis-head">
-                        <h3>Evidence basis</h3>
-                        <span class="badge" id="badge-evidence"></span>
-                    </div>
-                    <p id="text-evidence"></p>
+                <div class="glance-row" id="card-evidence">
+                    <span class="glance-name">The research</span>
+                    <span class="badge" id="badge-evidence"></span>
+                    <p class="glance-text" id="summary-evidence"></p>
                 </div>
             </div>
 
-            <section class="list-section" id="consequences-section">
-                <h3><span class="section-rule" aria-hidden="true"></span>Unintended consequences</h3>
-                <ul id="consequences-list" class="marker-list marker-warn"></ul>
-            </section>
+            <div class="takeaways">
+                <section class="card takeaway takeaway-good" id="alternatives-section">
+                    <h3>What to do instead</h3>
+                    <ul id="alternatives-list" class="marker-list marker-good"></ul>
+                </section>
 
-            <section class="list-section" id="alternatives-section">
-                <h3><span class="section-rule" aria-hidden="true"></span>Alternatives to consider</h3>
-                <ul id="alternatives-list" class="marker-list marker-good"></ul>
-            </section>
+                <section class="card takeaway takeaway-warn" id="consequences-section">
+                    <h3>Watch out for</h3>
+                    <ul id="consequences-list" class="marker-list marker-warn"></ul>
+                </section>
+            </div>
 
             <section class="bottom-line-section">
                 <div class="bottom-line-box">
@@ -162,10 +157,32 @@
                 </div>
             </section>
 
-            <section class="sources-section" id="sources-section">
-                <h3><span class="section-rule" aria-hidden="true"></span>Sources</h3>
+            <details class="card more" id="reasoning-section">
+                <summary>Read the full reasoning</summary>
+                <div class="more-body">
+                    <div class="reason" id="reason-adoption">
+                        <h4>Adoptions</h4>
+                        <p id="text-adoption"></p>
+                    </div>
+                    <div class="reason" id="reason-los">
+                        <h4>Time in shelter</h4>
+                        <p id="text-los"></p>
+                    </div>
+                    <div class="reason" id="reason-save">
+                        <h4>Lives saved</h4>
+                        <p id="text-save"></p>
+                    </div>
+                    <div class="reason" id="reason-evidence">
+                        <h4>The research</h4>
+                        <p id="text-evidence"></p>
+                    </div>
+                </div>
+            </details>
+
+            <details class="card more sources-section" id="sources-section">
+                <summary>Sources <span id="sources-count" class="count"></span></summary>
                 <ol id="sources-list"></ol>
-            </section>
+            </details>
 
             <div class="action-bar">
                 <button type="button" id="share-btn" class="btn btn-secondary">Copy share link</button>

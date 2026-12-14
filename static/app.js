@@ -212,8 +212,15 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     document.getElementById("print-btn").addEventListener("click", function () {
-        document.getElementById("print-policy-text").textContent = input.value.trim();
         window.print();
+    });
+
+    // Runs for the button and for the browser's own Print command. The printed
+    // copy is the full record, so it names the policy and unfolds the detail.
+    window.addEventListener("beforeprint", function () {
+        document.getElementById("print-policy-text").textContent = input.value.trim();
+        document.getElementById("reasoning-section").open = true;
+        document.getElementById("sources-section").open = true;
     });
 
     document.getElementById("restart-btn").addEventListener("click", function () {
@@ -427,20 +434,50 @@ document.addEventListener("DOMContentLoaded", function () {
 
         renderSources(currentSources);
 
+        // A fresh result always starts with the detail folded away.
+        document.getElementById("reasoning-section").open = false;
+        document.getElementById("sources-section").open = false;
+
         results.classList.remove("hidden");
         results.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // Plain-language labels for the rating badges. The rating itself still
+    // drives the badge colour.
+    var ratingLabels = {
+        positive: "Helps",
+        neutral: "Little change",
+        negative: "Hurts",
+        strong: "Strong support",
+        moderate: "Some support",
+        weak: "Thin evidence",
+        contradicted: "Evidence against"
+    };
+
+    // Analyses shared before the short "summary" field existed only carry the
+    // long explanation, so fall back to its first sentence.
+    function firstSentence(text) {
+        var clean = String(text || "").replace(/\s*\[\d+\]/g, "").trim();
+        var match = clean.match(/^.*?[.!?](?=\s|$)/);
+        return match ? match[0] : clean;
+    }
+
     function setCard(id, data) {
-        var card = document.getElementById("card-" + id);
+        var row = document.getElementById("card-" + id);
+        var reason = document.getElementById("reason-" + id);
         if (!data) {
-            if (card) card.classList.add("hidden");
+            row.classList.add("hidden");
+            reason.classList.add("hidden");
             return;
         }
-        if (card) card.classList.remove("hidden");
+        row.classList.remove("hidden");
+        reason.classList.remove("hidden");
+        var rating = String(data.rating || "").toLowerCase();
         var badge = document.getElementById("badge-" + id);
-        badge.textContent = data.rating || "";
-        badge.className = "badge " + (data.rating || "");
+        badge.textContent = ratingLabels[rating] || data.rating || "";
+        badge.className = "badge " + (ratingLabels[rating] ? rating : "");
+        document.getElementById("summary-" + id).textContent =
+            data.summary || firstSentence(data.explanation);
         document.getElementById("text-" + id).innerHTML = withCitations(data.explanation || "");
     }
 
@@ -470,6 +507,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
         section.style.display = "";
+        document.getElementById("sources-count").textContent = "(" + sources.length + ")";
 
         sources.forEach(function (source) {
             var li = document.createElement("li");
