@@ -419,6 +419,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         document.getElementById("verdict-summary").textContent = data.verdict_summary || "";
 
+        // A green light has nothing to replace, so its list is about doing it well.
+        document.getElementById("alternatives-heading").textContent =
+            data.verdict === "Green light" ? "How to do it well" : "What to do instead";
+
         var analysis = data.analysis || {};
         setCard("adoption", analysis.adoption_impact);
         setCard("los", analysis.length_of_stay_impact);

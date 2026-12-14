@@ -325,7 +325,7 @@ For clear policies, you MUST respond with valid JSON in exactly this structure:
       "At most three items, most important first. Each is one specific unintended consequence in a single sentence of 25 words or fewer. Include citation numbers where relevant."
     ],
     "alternatives": [
-      "At most three items, most useful first. Each is one alternative approach that addresses the same underlying concern with fewer barriers, in a single sentence of 25 words or fewer that starts with a verb. Be specific and actionable. Include citation numbers where relevant."
+      "At most three items, most useful first. Each is one alternative approach that addresses the same underlying concern with fewer barriers, in a single sentence of 25 words or fewer that starts with a verb. When the verdict is Green light, give ways to carry the policy out well instead of alternatives to it. Be specific and actionable. Include citation numbers where relevant."
     ]
   },
   "sources": [
