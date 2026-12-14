@@ -15,7 +15,7 @@ load_dotenv(override=True)
 
 app = Flask(__name__)
 
-MODEL = "claude-opus-5"
+MODEL = "claude-opus-5-5"
 
 
 def get_client():
@@ -450,9 +450,15 @@ def evaluate():
 
         try:
             client = get_client()
-            with client.messages.stream(
+            # Opus 5.5 runs broader safety classifiers than Opus 5 (shelter
+            # medicine and disease-control questions can trip them by mistake).
+            # The fallback re-runs a declined request on another model inside
+            # the same call, so a false positive does not become an error.
+            with client.beta.messages.stream(
                 model=MODEL,
                 max_tokens=16000,
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
                 thinking={"type": "adaptive"},
                 output_config={"effort": "high"},
                 system=[
